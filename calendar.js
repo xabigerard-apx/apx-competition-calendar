@@ -121,20 +121,30 @@ function applyDayVisuals(cell, dateKey) {
 
   cell.title = assignedEvents.map((e) => `${e.name} (${e.type})`).join(" | ");
 
-  const compEvent = assignedEvents.find((e) => e.type === "comp");
-  const qualifEvent = assignedEvents.find((e) => e.type === "qualif");
+  const compEvents = assignedEvents.filter((e) => e.type === "comp");
+  const qualifEvents = assignedEvents.filter((e) => e.type === "qualif");
   const deadlineEvent = assignedEvents.find((e) => e.type === "deadline");
 
-  if (compEvent) {
+  // 1. Competitions (solid fill or diagonal split if 2+)
+  if (compEvents.length === 1) {
     cell.classList.add("has-comp");
-    cell.style.backgroundColor = compEvent.color;
+    cell.style.backgroundColor = compEvents[0].color;
+  } else if (compEvents.length >= 2) {
+    cell.classList.add("has-comp");
+    cell.style.background = `linear-gradient(135deg, ${compEvents[0].color} 50%, ${compEvents[1].color} 50%)`;
   }
 
-  if (qualifEvent) {
+  // 2. Qualifiers (single frame or nested inner frame if 2+)
+  if (qualifEvents.length === 1) {
     cell.classList.add("has-qualif");
-    cell.style.setProperty("--qualif-color", qualifEvent.color);
+    cell.style.setProperty("--qualif-color-1", qualifEvents[0].color);
+  } else if (qualifEvents.length >= 2) {
+    cell.classList.add("has-qualif-double");
+    cell.style.setProperty("--qualif-color-1", qualifEvents[0].color);
+    cell.style.setProperty("--qualif-color-2", qualifEvents[1].color);
   }
 
+  // 3. Deadline dot
   if (deadlineEvent) {
     const dot = document.createElement("span");
     dot.className = "day-dot";
